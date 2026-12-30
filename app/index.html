@@ -1,40 +1,80 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Manuals"><meta name="theme-color" content="#111417">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Manuals">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
 <title>Manual Search</title>
 <style>
-:root{--bg:#111417;--card:#1b2025;--line:#2c343c;--tx:#e8ecef;--mut:#8d9aa6;--ac:#ffd200}
+:root{color-scheme:light dark;--bg:#f2f2f7;--cell:#fff;--tx:#000;--mut:#6c6c70;--ter:#c4c4c7;--sep:rgba(60,60,67,.18);--fill:rgba(118,118,128,.13);--seg:#fff;--ac:#007aff;--red:#ff3b30;--bar:rgba(249,249,249,.78)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--cell:#1c1c1e;--tx:#fff;--mut:#98989f;--ter:#545458;--sep:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--seg:#636366;--ac:#0a84ff;--red:#ff453a;--bar:rgba(22,22,23,.78)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,sans-serif;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
-h1{font-size:17px;margin:0;display:flex;gap:10px;align-items:center;min-height:36px}h1 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-button,select,input,.btn{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-input,select{width:100%;margin-top:8px;font-size:16px}
-main{padding:10px 12px}
-.row{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 8px;color:var(--tx);text-decoration:none}
-.row small{display:block;color:var(--mut)}mark{background:var(--ac);color:#000;border-radius:2px}
-h2{font-size:12px;color:var(--ac);letter-spacing:.08em;margin:18px 0 8px;text-transform:uppercase}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav a{flex:1;text-align:center;padding:14px 0;color:var(--mut);text-decoration:none;font-size:14px}nav a.on{color:var(--ac)}
-.pg{overflow:auto;background:#fff;border-radius:6px}.pg img{display:block;width:100%}
-.tools{display:flex;gap:6px;margin-bottom:8px}.tools button{flex:1;padding:8px 0}
-.chip{display:inline-block;margin:4px 4px 0 0;padding:4px 10px;border:1px solid var(--line);border-radius:20px;color:var(--ac);text-decoration:none;font-size:14px}
-pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,monospace;background:var(--card);padding:10px;border-radius:10px}
-.note{color:var(--mut);font-size:14px}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit;letter-spacing:inherit}button{background:none;border:0;padding:0;cursor:pointer}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bar,nav{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.bar{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top);border-bottom:.5px solid transparent}
+.bar.scrolled{border-color:var(--sep)}
+.navrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:44px;padding:0 8px}
+#back{justify-self:start;display:flex;align-items:center;color:var(--ac);min-height:44px;padding-right:12px}#back svg{width:26px;height:26px;stroke-width:2.4}
+#mini{font-weight:600;opacity:0;transition:opacity .2s;max-width:58vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scrolled #mini{opacity:1}
+#action{justify-self:end;color:var(--ac);padding:0 8px;min-height:44px;display:flex;align-items:center}#action svg{width:24px;height:24px}
+#large{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.022em;margin:0;padding:4px 16px 8px}
+#large.small{font-size:26px}
+#controls{padding:0 16px}#controls:not(:empty){padding-bottom:10px}
+.search{position:relative}.search svg{position:absolute;left:9px;top:10px;width:17px;height:17px;color:var(--mut)}
+.search input{width:100%;height:37px;border:0;border-radius:11px;background:var(--fill);padding:0 10px 0 33px;-webkit-appearance:none;outline:0}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin-top:10px}
+.seg button{flex:1;font-size:13px;font-weight:500;padding:6px 2px;border-radius:7px;white-space:nowrap}
+.seg button.on{background:var(--seg);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 1px rgba(0,0,0,.1)}
+main{padding:0 16px}
+h2{font-size:20px;font-weight:700;margin:22px 4px 8px}
+.group{background:var(--cell);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.cell{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;min-height:46px;position:relative}
+.cell:active{background:var(--fill)}
+.cell+.cell::before{content:"";position:absolute;top:0;right:0;left:var(--inset,14px);height:.5px;background:var(--sep)}
+.icon+.grow{}.group.iconed{--inset:55px}
+.icon{flex:none;width:29px;height:29px;border-radius:7px;display:grid;place-items:center;color:#fff}.icon svg{width:19px;height:19px}
+.grow{flex:1;min-width:0}.sub{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.detail{color:var(--mut);white-space:nowrap}.chev{flex:none;width:14px;height:14px;color:var(--ter);stroke-width:3}
+.blue{color:var(--ac)}.red{color:var(--red)}
+.foot{font-size:13px;color:var(--mut);margin:6px 14px 18px}
+mark{background:rgba(255,204,0,.35);color:inherit;border-radius:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}
+.chip{background:var(--fill);color:var(--ac);border-radius:100px;padding:5px 12px;font-size:14px;font-weight:500}
+.thumbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:6px}
+@media(min-width:700px){.thumbs{grid-template-columns:repeat(4,1fr)}main,#controls,#large{max-width:900px;margin-inline:auto}}
+.thumb{text-align:center;font-size:13px;color:var(--mut)}
+.thumb div{aspect-ratio:.705;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.14);margin-bottom:6px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.sheet{display:block;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.14);margin-top:4px}
+.pager{display:flex;align-items:center;justify-content:space-between;margin:12px 0}
+.pager button{width:44px;height:44px;border-radius:50%;background:var(--cell);color:var(--ac);display:grid;place-items:center}.pager svg{width:22px;height:22px}
+.pager span{font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;margin:0;padding:0 14px 14px;color:var(--mut)}
+summary{list-style:none;padding:12px 14px;color:var(--ac)}summary::-webkit-details-marker{display:none}
+.empty{text-align:center;color:var(--mut);padding:56px 24px}.empty svg{width:52px;height:52px;margin:0 auto 12px;stroke-width:1.4}.empty b{display:block;color:var(--tx);font-size:22px;margin-bottom:6px}
+.primary{display:block;width:100%;background:var(--ac);color:#fff;font-weight:600;text-align:center;border-radius:14px;padding:15px}
+#zoom{position:fixed;inset:0;z-index:20;background:#000;overflow:auto;touch-action:pan-x pan-y}#zoom[hidden]{display:none}
+#zoom img{display:block;width:100%;background:#fff;margin:auto}
+#zoom .wrap{min-height:100%;display:flex;width:max-content;min-width:100%;align-items:center}
+#close{position:fixed;top:calc(8px + env(safe-area-inset-top));right:14px;z-index:21;width:34px;height:34px;border-radius:50%;background:rgba(60,60,67,.85);color:#fff;display:grid;place-items:center}#close svg{width:18px;height:18px;stroke-width:2.6}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;border-top:.5px solid var(--sep);padding:6px 0 calc(4px + env(safe-area-inset-bottom));z-index:5}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:10px;font-weight:500;letter-spacing:0}nav a.on{color:var(--ac)}nav svg{width:26px;height:26px}
 </style></head><body>
-<header><h1><button id="back" aria-label="Back">‹</button><span id="title"></span></h1><div id="controls"></div></header>
+<div class="bar" id="bar"><div class="navrow"><button id="back" aria-label="Back"></button><span id="mini"></span><span id="action"></span></div></div>
+<header><h1 id="large"></h1><div id="controls"></div></header>
 <main id="main"></main>
-<nav><a href="#/">Assemblies</a><a href="#/search">Search</a><a href="#/parts">Parts</a><a href="#/torque">Torque</a><a href="#/saved">Saved</a></nav>
+<input id="file" type="file" multiple hidden>
+<div id="zoom" hidden><button id="close" aria-label="Close"></button><div class="wrap"><img id="zimg" alt="Manual page, zoomed"></div></div>
+<nav></nav>
 <script>
 "use strict";
-const $=s=>document.querySelector(s), main=$('#main'), controls=$('#controls');
+const $=s=>document.querySelector(s), main=$('#main'), controls=$('#controls'), action=$('#action');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let db, books={}, q='', qs=store.get('qs',{}), scope=store.get('scope',''), zoom=1, imgURL;
-
+let db, books={}, q='', qs=store.get('qs',{}), scope=store.get('scope',''), urls=[], watcher;
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const done=t=>new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
 async function open(){const r=indexedDB.open('manuals',1);r.onupgradeneeded=()=>{r.result.createObjectStore('books',{keyPath:'id'});r.result.createObjectStore('img')};db=await req(r)}
@@ -57,25 +97,53 @@ async function importPack(file){
 async function removeBook(id){const t=db.transaction(['books','img'],'readwrite');t.objectStore('books').delete(id);
   t.objectStore('img').delete(IDBKeyRange.bound(id+':',id+':\uffff'));await done(t);await load();render()}
 
-const href=(id,i,hl)=>`#/page/${id}/${i}`+(hl?'/'+encodeURIComponent(hl):'');
-const where=p=>[p.s,p.u.replace(/^\d+ /,'')].filter(Boolean).join(' › ');
-const label=(b,i)=>`${esc(b.title.replace(/^2008 Skidoo | Snowmobiles$/g,''))} · ${b.pages[i].p?'p. '+b.pages[i].p:'PDF '+b.pages[i].pdf}`;
-const row=(b,i,title,sub,hl)=>`<a class="row" href="${href(b.id,i,hl)}">${title}<small>${sub?sub+'<br>':''}${label(b,i)}</small></a>`;
-const inScope=()=>Object.values(books).filter(b=>!scope||b.id===scope);
-const scopeSelect=()=>Object.keys(books).length<2?'':`<select id="scope"><option value="">All manuals</option>${Object.values(books).map(b=>`<option value="${b.id}" ${b.id===scope?'selected':''}>${esc(b.title)}</option>`).join('')}</select>`;
-function mark(text,terms){let h=esc(text);if(terms.length)h=h.replace(new RegExp('('+terms.map(t=>esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'),'<mark>$1</mark>');return h}
 
-function filterView(placeholder,draw){
-  const key=draw.name;q=qs[key]||'';
-  controls.innerHTML=`<input id="q" type="search" placeholder="${placeholder}" value="${esc(q)}" autocorrect="off">`+scopeSelect();
+const P={books:'<path d="M12 6c-2-1.6-5-2-8-1.5v14c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1.500V4.500C17 4 14 4.400 12 6zM12 6v14"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',
+ hex:'<path d="M12 3l7.800 4.500v9L12 21l-7.800-4.500v-9z"/><circle cx="12" cy="12" r="3.200"/>',
+ gauge:'<path d="M4 17a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.3"/>',
+ mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',chev:'<path d="M9 5l7 7-7 7"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ wrench:'<path d="M14.500 6.500a4.500 4.500 0 0 0-5.800 5.800L3.500 17.500a2.100 2.100 0 0 0 3 3l5.200-5.200a4.500 4.500 0 0 0 5.800-5.800l-3 3-3-3z"/>',
+ bolt:'<path d="M13 2 5 13.500h6L10 22l9-12h-6z"/>',drop:'<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.800 2.800M16.200 16.200 19 19M19 5l-2.800 2.800M7.800 16.200 5 19"/>',
+ doc:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'};
+const icon=(n,c='')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+// first match wins
+const LOOK=[[/TROUBLE/,'search','#ff9500'],[/MAINT/,'wrench','#34c759'],[/MANAGEMENT/,'chip','#5856d6'],[/ELECTRIC|CONNECTOR/,'bolt','#ffb000'],[/FUEL/,'drop','#ff3b30'],
+ [/ENGINE/,'gear','#007aff'],[/DRIVE/,'gear','#af52de'],[/CHASSIS|SUSPENSION|STEERING|BODY/,'wrench','#30b0c7'],[/SPECIF/,'gauge','#ff2d55']];
+const badge=s=>{const [,n,c]=LOOK.find(l=>l[0].test(s.toUpperCase()))||[0,'doc','#8e8e93'];return `<span class="icon" style="background:${c}">${icon(n)}</span>`};
+const nice=s=>s.replace(/^\d+ /,'').toLowerCase().replace(/(^|[\s\/(-])([a-z])/g,(m,a,c)=>a+c.toUpperCase()).replace(/\b(Dess|Sdi|Dpm|Tm|Ems|Sc|Lpv|Vsa|Tra|Iv|Ho|Ss|B\.u\.d\.s\.)(?![a-z])/gi,m=>m.toUpperCase()).replace(/\bAnd\b/g,'and').replace(/(\d+)([rf])\b/g,(m,a,c)=>a+c.toUpperCase()).replace(/\bv800\b/gi,'V800');
+const short=b=>b.title.replace(/^2008 Skidoo | Snowmobiles$/g,'');
+const href=(id,i,hl)=>`#/page/${id}/${i}`+(hl?'/'+encodeURIComponent(hl):'');
+const where=p=>[p.s,p.u].filter(Boolean).map(nice).join(' › ');
+const pno=p=>p.p?'Page '+p.p:'PDF '+p.pdf;
+const row=(b,i,title,sub,hl)=>`<a class="cell" href="${href(b.id,i,hl)}"><span class="grow">${title}<span class="sub">${sub?sub+'<br>':''}${esc(short(b))} · ${pno(b.pages[i])}</span></span>${icon('chev','chev')}</a>`;
+const group=(html,cls='')=>html?`<div class="group ${cls}">${html}</div>`:'';
+const note=t=>`<p class="foot">${t}</p>`;
+const empty=(ic,t,sub)=>`<div class="empty">${icon(ic)}<b>${t}</b>${sub}</div>`;
+const inScope=()=>Object.values(books).filter(b=>!scope||b.id===scope);
+function mark(text,terms){let h=esc(text);if(terms.length)h=h.replace(new RegExp('('+terms.map(t=>esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'),'<mark>$1</mark>');return h}
+function toc(b){const secs=new Map();b.pages.forEach((p,i)=>{if(!secs.has(p.s))secs.set(p.s,new Map());const m=secs.get(p.s);if(!m.has(p.u))m.set(p.u,[]);m.get(p.u).push(i)});return [...secs]}
+
+function segmented(redraw){
+  const all=Object.values(books);if(all.length<2){scope='';return}
+  const el=document.createElement('div');el.className='seg';
+  el.innerHTML=[['','All'],...all.map(b=>[b.id,short(b)])].map(([id,t])=>`<button data-id="${id}" class="${id===scope?'on':''}">${esc(t)}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;scope=b.dataset.id;store.set('scope',scope);el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));redraw()};
+  controls.append(el);
+}
+function filterView(key,placeholder,draw){
+  q=qs[key]||'';
+  controls.innerHTML=`<div class="search">${icon('search')}<input id="q" type="search" enterkeyhint="search" placeholder="${placeholder}" value="${esc(q)}" autocorrect="off" autocapitalize="off"></div>`;
   const run=()=>draw(q.trim().toLowerCase());
   $('#q').oninput=e=>{q=qs[key]=e.target.value;store.set('qs',qs);run()};
-  if($('#scope'))$('#scope').onchange=e=>{scope=e.target.value;store.set('scope',scope);run()};
-  run();
+  $('#q').onkeydown=e=>e.key==='Enter'&&e.target.blur();
+  segmented(run);run();
 }
 
 function search(query){
-  if(query.length<2){main.innerHTML='<p class="note">Try “drive pulley”, “rave valve”, “529 035 547”. All words must be on the page; use "quotes" for a phrase.</p>';return}
+  if(query.length<2){main.innerHTML=empty('search','Search Every Page','Try “drive pulley”, “rave valve” or a part number. Use quotes for an exact phrase.');return}
   let terms=(query.match(/"[^"]+"|[^\s"]+/g)||[]).map(t=>t.replace(/"/g,''));
   const pn=query.replace(/\D/g,'');if(pn.length===9&&/^[\d\s-]+$/.test(query))terms=[pn.replace(/(\d{3})(\d{3})/,'$1 $2 ')];
   const hits=[];
@@ -86,83 +154,117 @@ function search(query){
     if(p.lc.includes(terms.join(' ')))score+=15;
     hits.push({b,i,p,score})});
   hits.sort((a,c)=>c.score-a.score);
-  main.innerHTML=`<p class="note">${hits.length} pages${hits.length>80?', showing 80':''}</p>`+hits.slice(0,80).map(({b,i,p})=>{
-    const body=p.t.replace(/^(.*(Section \d\d|S ?u ?b ?s ?e ?c).*\n)+/,''), at=Math.max(0,body.toLowerCase().indexOf(terms[0])-50);
-    return row(b,i,esc(where(p)),mark(body.slice(at,at+150).replace(/\n/g,' '),terms),query)}).join('');
+  main.innerHTML=hits.length?note(`${hits.length} pages${hits.length>80?', showing the top 80':''}`)+group(hits.slice(0,80).map(({b,i,p})=>{
+    const body=p.t.replace(/^(.*(Section \d\d|S ?u ?b ?s ?e ?c).*\n)+/,''), at=Math.max(0,body.toLowerCase().indexOf(terms[0])-40);
+    return row(b,i,esc(nice(p.u||p.s)),mark(body.slice(at,at+110).replace(/\n/g,' '),terms),query)}).join('')):empty('search','No Results','Check the spelling or use fewer words.');
 }
 
 function parts(query){
-  const digits=query.replace(/\s/g,'');let html='',count=0;
+  const digits=/^[\d\s-]+$/.test(query)?query.replace(/\D/g,''):'';let html='',count=0;
   for(const b of inScope())for(const x of b.parts){
     if(query&&!x.d.toLowerCase().includes(query)&&!(digits&&x.n.replace(/ /g,'').includes(digits)))continue;
-    count++;html+=`<div class="row"><b>${x.n}</b> ${esc(x.d)}<small>${esc(b.title)}</small>${x.pg.map(i=>`<a class="chip" href="${href(b.id,i,x.n)}">${b.pages[i].p?'p. '+b.pages[i].p:'PDF '+b.pages[i].pdf}</a>`).join('')}</div>`}
-  main.innerHTML=`<p class="note">${count} part, tool and product numbers cited in the text. This is a shop manual, not the parts catalog.</p>`+html;
+    count++;html+=`<div class="group"><div class="cell"><span class="grow">${esc(x.d||'Unnamed item')}<span class="sub">${x.n} · ${esc(short(b))}</span></span></div><div class="chips">${x.pg.map(i=>`<a class="chip" href="${href(b.id,i,x.n)}">${b.pages[i].p?'p. '+b.pages[i].p:'PDF '+b.pages[i].pdf}</a>`).join('')}</div></div>`}
+  main.innerHTML=note(`${count} part, tool and product numbers cited in the text. This is a shop manual, not a parts catalog.`)+html;
 }
 
 function torque(query){
   const words=query.split(/\s+/).filter(Boolean);let out=[];
   for(const b of inScope())for(const [i,line] of b.torques){
     const s=(where(b.pages[i])+' '+line).toLowerCase();if(words.every(w=>s.includes(w)))out.push(row(b,i,mark(line,words),esc(where(b.pages[i]))))}
-  main.innerHTML=`<p class="note">⚠️ OCR text. Confirm every value on the page image before torquing. Callouts inside drawings may be missing. ${out.length} lines${out.length>150?', showing 150':''}.</p>`+out.slice(0,150).join('');
+  main.innerHTML=note(`Read from scanned text. Confirm on the page image before torquing. Some drawing callouts are missing. ${out.length} lines${out.length>150?', showing 150':''}.`)+group(out.slice(0,150).join(''));
 }
 
-function home(){
-  controls.innerHTML=scopeSelect();
-  if($('#scope'))$('#scope').onchange=e=>{scope=e.target.value;store.set('scope',scope);home()};
-  let html='';
-  for(const b of inScope()){
-    html+=`<h2>${esc(b.title)}</h2>`;const secs=new Map();
-    b.pages.forEach((p,i)=>{if(!secs.has(p.s))secs.set(p.s,new Map());const m=secs.get(p.s);if(!m.has(p.u))m.set(p.u,i)});
-    for(const [s,subs] of secs)html+=`<details class="row"><summary>${esc(s)}</summary>${[...subs].map(([u,i])=>`<a class="chip" href="${href(b.id,i)}">${esc(u.replace(/^\d+ /,'')||'Start')}</a>`).join('')}</details>`;
-  }
-  main.innerHTML=(html||'<p>No manuals yet. Add your <b>.manualpack</b> files from the Files app. They stay on this device.</p>')+
-    `<label class="row">➕ Add manual pack<input id="file" type="file" multiple></label>`+
-    Object.values(books).map(b=>`<button class="row note" data-rm="${b.id}">Remove ${esc(b.title)}</button>`).join('');
-  $('#file').onchange=async e=>{try{navigator.storage?.persist?.();for(const f of e.target.files)await importPack(f);await load();render()}
-    catch(err){alert('Import failed: '+err.message);render()}};
-  main.querySelectorAll('[data-rm]').forEach(el=>el.onclick=()=>confirm('Remove this manual from this device?')&&removeBook(el.dataset.rm));
+function library(){
+  action.innerHTML=icon('plus');action.onclick=()=>$('#file').click();
+  if(!Object.keys(books).length){action.innerHTML='';main.innerHTML=empty('books','No Manuals','Add your .manualpack files from the Files app. They stay on this device.')+'<button class="primary" id="add">Add Manual Pack</button>';$('#add').onclick=()=>$('#file').click();return}
+  const draw=()=>{main.innerHTML=inScope().map(b=>`<h2>${esc(short(b))}</h2>`+group(toc(b).map(([s,subs],n)=>s==='TABLE OF CONTENTS'?'':`<a class="cell" href="#/sec/${b.id}/${n}">${badge(s)}<span class="grow">${esc(nice(s))}</span><span class="detail">${subs.size>1?subs.size:''}</span>${icon('chev','chev')}</a>`).join(''),'iconed')).join('')
+    +'<h2>Library</h2>'+group(inScope().map(b=>`<button class="cell red" data-rm="${b.id}">Remove ${esc(short(b))}</button>`).join(''))+note('Removes the manual from this device only.');
+    main.querySelectorAll('[data-rm]').forEach(el=>el.onclick=()=>confirm('Remove this manual from this device?')&&removeBook(el.dataset.rm))};
+  segmented(draw);draw();
+}
+
+function section(id,n){
+  const b=books[id], sec=b&&toc(b)[n];if(!sec)return location.replace('#/');
+  const [s,subs]=sec;
+  if(subs.size===1)return grid(id,[...subs.values()][0],nice(s));
+  title(nice(s));
+  main.innerHTML=group([...subs].map(([u,pg],m)=>`<a class="cell" href="#/sub/${id}/${n}/${m}"><span class="grow">${esc(nice(u)||'Overview')}</span><span class="detail">${pg.length}</span>${icon('chev','chev')}</a>`).join(''))+note(`${esc(short(b))}. Numbers are page counts.`);
+}
+
+const image=async key=>{const buf=await req(db.transaction('img').objectStore('img').get(key));const u=URL.createObjectURL(new Blob([buf],{type:'image/webp'}));urls.push(u);return u};
+function grid(id,list,name){
+  const b=books[id];title(name);
+  main.innerHTML=`<div class="thumbs">${list.map(i=>`<a class="thumb" href="${href(id,i)}"><div><img data-k="${id}:${i}" alt=""></div>${pno(b.pages[i])}</a>`).join('')}</div>`;
+  watcher=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;watcher.unobserve(e.target);e.target.src=await image(e.target.dataset.k)}),{rootMargin:'300px'});
+  main.querySelectorAll('img').forEach(i=>watcher.observe(i));
 }
 
 function saved(){
   const list=store.get('saved',[]).filter(([id,i])=>books[id]?.pages[i]);
-  main.innerHTML=list.map(([id,i])=>row(books[id],i,esc(where(books[id].pages[i])))).join('')||'<p class="note">Tap ☆ on a page to save it here.</p>';
+  main.innerHTML=list.length?group(list.map(([id,i])=>row(books[id],i,esc(nice(books[id].pages[i].u||books[id].pages[i].s)))).join('')):empty('mark','Nothing Saved','Tap the bookmark on any page to keep it here.');
 }
 
 async function page(id,i,hl){
-  const b=books[id], p=b?.pages[i];if(!p){location.hash='#/';return}
-  const at=location.hash, buf=await req(db.transaction('img').objectStore('img').get(id+':'+i));
+  const b=books[id], p=b?.pages[i];if(!p)return location.replace('#/');
+  title(nice(p.u||p.s),true);
+  const at=location.hash, src=await image(id+':'+i);
   if(location.hash!==at)return;
-  imgURL=URL.createObjectURL(new Blob([buf],{type:'image/webp'}));
   const isSaved=()=>store.get('saved',[]).some(x=>x[0]===id&&x[1]===i);
-  controls.innerHTML=`<div class="note">${esc(where(p))} — ${label(b,i)}</div>`;
+  const paint=()=>{action.innerHTML=icon('mark');action.firstChild.style.fill=isSaved()?'currentColor':'none';action.setAttribute('aria-label',isSaved()?'Remove bookmark':'Bookmark')};
+  paint();action.onclick=()=>{let s=store.get('saved',[]);s=isSaved()?s.filter(x=>!(x[0]===id&&x[1]===i)):[...s,[id,i]];store.set('saved',s);paint()};
   const nums=b.parts.filter(x=>x.pg.includes(i));
-  main.innerHTML=`<div class="tools"><button id="prev">◀</button><button id="out">−</button><button id="in">+</button><button id="star">${isSaved()?'★':'☆'}</button><button id="next">▶</button></div>
-  <div class="pg"><img id="img" src="${imgURL}" alt="Manual page" style="width:${zoom*100}%"></div>
-  ${nums.map(x=>`<a class="chip" href="#/parts" data-n="${x.n}">${x.n} ${esc(x.d)}</a>`).join('')}
-  <details><summary class="note">Page text (OCR)</summary><pre>${mark(p.t,hl?hl.toLowerCase().replace(/"/g,'').split(/\s+/):[])}</pre></details>`;
-  const size=d=>{zoom=Math.min(4,Math.max(1,zoom+d));$('#img').style.width=zoom*100+'%'};
-  $('#in').onclick=()=>size(.5);$('#out').onclick=()=>size(-.5);
+  main.innerHTML=`<img class="sheet" id="img" src="${src}" alt="Manual page">
+  <div class="pager"><button id="prev" aria-label="Previous page">${icon('left')}</button><span>${esc(short(b))} · ${pno(p)}</span><button id="next" aria-label="Next page">${icon('right')}</button></div>
+  ${group(nums.map(x=>`<a class="cell" href="#/parts" data-n="${x.n}"><span class="grow">${esc(x.d||'Unnamed item')}<span class="sub">${x.n}</span></span>${icon('chev','chev')}</a>`).join(''))}
+  <div class="group"><details><summary>Show Page Text</summary><pre>${mark(p.t,hl?hl.toLowerCase().replace(/"/g,'').split(/\s+/):[])}</pre></details></div>`;
+  $('#img').onclick=()=>openZoom(src);
   const go=j=>{if(b.pages[j])location.replace(href(id,j))};
   $('#prev').onclick=()=>go(i-1);$('#next').onclick=()=>go(i+1);
-  $('#star').onclick=()=>{let s=store.get('saved',[]);s=isSaved()?s.filter(x=>!(x[0]===id&&x[1]===i)):[...s,[id,i]];store.set('saved',s);$('#star').textContent=isSaved()?'★':'☆'};
   main.querySelectorAll('[data-n]').forEach(a=>a.onclick=()=>{qs.parts=a.dataset.n;store.set('qs',qs)});
 }
 
+// full-screen viewer: pinch, double-tap, scroll to pan
+const zbox=$('#zoom'), zimg=$('#zimg');let zs=1, pinch=null, tap=0;
+function setZoom(next,x=innerWidth/2,y=innerHeight/2){
+  next=Math.min(5,Math.max(1,next));const r=zimg.getBoundingClientRect(), fx=(x-r.left)/r.width, fy=(y-r.top)/r.height;
+  zs=next;zimg.style.width=innerWidth*zs+'px';
+  const n=zimg.getBoundingClientRect();zbox.scrollLeft+=n.left+fx*n.width-x;zbox.scrollTop+=n.top+fy*n.height-y;
+}
+function openZoom(src){zimg.src=src;zbox.hidden=false;zs=1;zimg.style.width=innerWidth+'px';zbox.scrollTo(0,0);document.body.style.overflow='hidden'}
+function closeZoom(){zbox.hidden=true;document.body.style.overflow=''}
+const spread=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+zbox.addEventListener('touchstart',e=>{if(e.touches.length===2)pinch={d:spread(e.touches),s:zs}},{passive:true});
+zbox.addEventListener('touchmove',e=>{if(!pinch||e.touches.length!==2)return;e.preventDefault();const t=e.touches;setZoom(pinch.s*spread(t)/pinch.d,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2)},{passive:false});
+zbox.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null},{passive:true});
+zimg.onclick=e=>{const now=Date.now();if(now-tap<300)setZoom(zs>1?1:2.5,e.clientX,e.clientY);tap=now};
+$('#close').innerHTML=icon('x');$('#close').onclick=closeZoom;
+
+const TABS=[['','books','Manuals'],['search','search','Search'],['parts','hex','Parts'],['torque','gauge','Torque'],['saved','mark','Saved']];
+$('nav').innerHTML=TABS.map(([v,i,t])=>`<a href="#/${v}" data-v="${v}">${icon(i)}${t}</a>`).join('');
+$('#back').innerHTML=icon('left')+'Back';
+function title(t,small){$('#large').textContent=$('#mini').textContent=t;$('#large').classList.toggle('small',!!small)}
 function render(){
   const [,view='',id,i,hl]=location.hash.split('/');
-  if(imgURL){URL.revokeObjectURL(imgURL);imgURL=null}
-  controls.innerHTML='';main.innerHTML='';
-  $('#title').textContent={'':'Manual Search',search:'Search',parts:'Parts & Tools',torque:'Torque',saved:'Saved',page:'Page'}[view]||'Manual Search';
-  $('#back').style.visibility=view==='page'?'visible':'hidden';
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#/'+view||(!view&&a.getAttribute('href')==='#/')));
+  urls.forEach(URL.revokeObjectURL);urls=[];watcher?.disconnect();closeZoom();
+  controls.innerHTML='';main.innerHTML='';action.innerHTML='';action.onclick=null;action.removeAttribute('aria-label');
+  const drill=['sec','sub','page'].includes(view);
+  $('#back').style.visibility=drill?'visible':'hidden';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===(drill?'':view)));
+  title({search:'Search',parts:'Parts & Tools',torque:'Torque',saved:'Saved'}[view]||'Manuals');
   if(view==='page')page(id,+i,hl&&decodeURIComponent(hl));
-  else if(view==='search')filterView('Search every page',search);
-  else if(view==='parts')filterView('Part number or name',parts);
-  else if(view==='torque')filterView('Filter: pulley, M8, cylinder head…',torque);
+  else if(view==='sec')section(id,+i);
+  else if(view==='sub'){const sec=books[id]&&toc(books[id])[+i], sub=sec&&[...sec[1]][+hl];sub?grid(id,sub[1],nice(sub[0])||nice(sec[0])):location.replace('#/')}
+  else if(view==='search')filterView('search','Search manuals',search);
+  else if(view==='parts')filterView('parts','Part number or name',parts);
+  else if(view==='torque')filterView('torque','Pulley, M8, cylinder head',torque);
   else if(view==='saved')saved();
-  else home();
+  else library();
   scrollTo(0,0);
 }
+$('#file').onchange=async e=>{title('Importing');action.innerHTML='';controls.innerHTML='';
+  try{navigator.storage?.persist?.();for(const f of e.target.files)await importPack(f)}catch(err){alert('Import failed: '+err.message)}
+  e.target.value='';await load();location.hash==='#/'||!location.hash?render():location.hash='#/'};
+addEventListener('scroll',()=>$('#bar').classList.toggle('scrolled',scrollY>40),{passive:true});
 $('#back').onclick=()=>history.length>1?history.back():location.hash='#/';
 addEventListener('hashchange',render);
 open().then(load).then(render).catch(e=>main.textContent='Storage unavailable: '+e.message);
