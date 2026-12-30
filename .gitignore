@@ -1,0 +1,4 @@
+# manual content never goes in git
+*.pdf
+*.manualpack
+packs/

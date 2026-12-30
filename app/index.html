@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Manuals"><meta name="theme-color" content="#111417">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<title>Manual Search</title>
+<style>
+:root{--bg:#111417;--card:#1b2025;--line:#2c343c;--tx:#e8ecef;--mut:#8d9aa6;--ac:#ffd200}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,sans-serif;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+h1{font-size:17px;margin:0;display:flex;gap:10px;align-items:center;min-height:36px}h1 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button,select,input,.btn{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+input,select{width:100%;margin-top:8px;font-size:16px}
+main{padding:10px 12px}
+.row{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 8px;color:var(--tx);text-decoration:none}
+.row small{display:block;color:var(--mut)}mark{background:var(--ac);color:#000;border-radius:2px}
+h2{font-size:12px;color:var(--ac);letter-spacing:.08em;margin:18px 0 8px;text-transform:uppercase}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{flex:1;text-align:center;padding:14px 0;color:var(--mut);text-decoration:none;font-size:14px}nav a.on{color:var(--ac)}
+.pg{overflow:auto;background:#fff;border-radius:6px}.pg img{display:block;width:100%}
+.tools{display:flex;gap:6px;margin-bottom:8px}.tools button{flex:1;padding:8px 0}
+.chip{display:inline-block;margin:4px 4px 0 0;padding:4px 10px;border:1px solid var(--line);border-radius:20px;color:var(--ac);text-decoration:none;font-size:14px}
+pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,monospace;background:var(--card);padding:10px;border-radius:10px}
+.note{color:var(--mut);font-size:14px}
+</style></head><body>
+<header><h1><button id="back" aria-label="Back">‹</button><span id="title"></span></h1><div id="controls"></div></header>
+<main id="main"></main>
+<nav><a href="#/">Assemblies</a><a href="#/search">Search</a><a href="#/parts">Parts</a><a href="#/torque">Torque</a><a href="#/saved">Saved</a></nav>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), main=$('#main'), controls=$('#controls');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let db, books={}, q='', qs=store.get('qs',{}), scope=store.get('scope',''), zoom=1, imgURL;
+
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const done=t=>new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
+async function open(){const r=indexedDB.open('manuals',1);r.onupgradeneeded=()=>{r.result.createObjectStore('books',{keyPath:'id'});r.result.createObjectStore('img')};db=await req(r)}
+async function load(){books={};for(const b of await req(db.transaction('books').objectStore('books').getAll())){
+  b.pages.forEach(p=>p.lc=(p.s+' '+p.u+' '+p.t).toLowerCase());books[b.id]=b}}
+
+async function importPack(file){
+  const head=new DataView(await file.slice(0,8).arrayBuffer());
+  if(head.getUint32(0)!==0x4D504B31) throw Error(file.name+' is not a .manualpack');
+  const n=head.getUint32(4,true), b=JSON.parse(await file.slice(8,8+n).text()), base=8+n;
+  const last=b.pages.at(-1);
+  if(file.size<base+last.o+last.l) throw Error(file.name+' is incomplete');
+  for(let i=0;i<b.pages.length;i+=25){
+    const part=b.pages.slice(i,i+25), bufs=await Promise.all(part.map(p=>file.slice(base+p.o,base+p.o+p.l).arrayBuffer()));
+    const t=db.transaction('img','readwrite');bufs.forEach((x,j)=>t.objectStore('img').put(x,b.id+':'+(i+j)));await done(t);
+    main.textContent=`Importing ${b.title}: ${Math.min(i+25,b.pages.length)} / ${b.pages.length}`;
+  }
+  const t=db.transaction('books','readwrite');t.objectStore('books').put(b);await done(t);
+}
+async function removeBook(id){const t=db.transaction(['books','img'],'readwrite');t.objectStore('books').delete(id);
+  t.objectStore('img').delete(IDBKeyRange.bound(id+':',id+':\uffff'));await done(t);await load();render()}
+
+const href=(id,i,hl)=>`#/page/${id}/${i}`+(hl?'/'+encodeURIComponent(hl):'');
+const where=p=>[p.s,p.u.replace(/^\d+ /,'')].filter(Boolean).join(' › ');
+const label=(b,i)=>`${esc(b.title.replace(/^2008 Skidoo | Snowmobiles$/g,''))} · ${b.pages[i].p?'p. '+b.pages[i].p:'PDF '+b.pages[i].pdf}`;
+const row=(b,i,title,sub,hl)=>`<a class="row" href="${href(b.id,i,hl)}">${title}<small>${sub?sub+'<br>':''}${label(b,i)}</small></a>`;
+const inScope=()=>Object.values(books).filter(b=>!scope||b.id===scope);
+const scopeSelect=()=>Object.keys(books).length<2?'':`<select id="scope"><option value="">All manuals</option>${Object.values(books).map(b=>`<option value="${b.id}" ${b.id===scope?'selected':''}>${esc(b.title)}</option>`).join('')}</select>`;
+function mark(text,terms){let h=esc(text);if(terms.length)h=h.replace(new RegExp('('+terms.map(t=>esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'),'<mark>$1</mark>');return h}
+
+function filterView(placeholder,draw){
+  const key=draw.name;q=qs[key]||'';
+  controls.innerHTML=`<input id="q" type="search" placeholder="${placeholder}" value="${esc(q)}" autocorrect="off">`+scopeSelect();
+  const run=()=>draw(q.trim().toLowerCase());
+  $('#q').oninput=e=>{q=qs[key]=e.target.value;store.set('qs',qs);run()};
+  if($('#scope'))$('#scope').onchange=e=>{scope=e.target.value;store.set('scope',scope);run()};
+  run();
+}
+
+function search(query){
+  if(query.length<2){main.innerHTML='<p class="note">Try “drive pulley”, “rave valve”, “529 035 547”. All words must be on the page; use "quotes" for a phrase.</p>';return}
+  let terms=(query.match(/"[^"]+"|[^\s"]+/g)||[]).map(t=>t.replace(/"/g,''));
+  const pn=query.replace(/\D/g,'');if(pn.length===9&&/^[\d\s-]+$/.test(query))terms=[pn.replace(/(\d{3})(\d{3})/,'$1 $2 ')];
+  const hits=[];
+  for(const b of inScope())b.pages.forEach((p,i)=>{
+    if(p.s==='TABLE OF CONTENTS'||!terms.every(t=>p.lc.includes(t)))return;
+    const head=(p.s+' '+p.u).toLowerCase();
+    let score=0;for(const t of terms)score+=(head.includes(t)?20:0)+Math.min(p.lc.split(t).length-1,8);
+    if(p.lc.includes(terms.join(' ')))score+=15;
+    hits.push({b,i,p,score})});
+  hits.sort((a,c)=>c.score-a.score);
+  main.innerHTML=`<p class="note">${hits.length} pages${hits.length>80?', showing 80':''}</p>`+hits.slice(0,80).map(({b,i,p})=>{
+    const body=p.t.replace(/^(.*(Section \d\d|S ?u ?b ?s ?e ?c).*\n)+/,''), at=Math.max(0,body.toLowerCase().indexOf(terms[0])-50);
+    return row(b,i,esc(where(p)),mark(body.slice(at,at+150).replace(/\n/g,' '),terms),query)}).join('');
+}
+
+function parts(query){
+  const digits=query.replace(/\s/g,'');let html='',count=0;
+  for(const b of inScope())for(const x of b.parts){
+    if(query&&!x.d.toLowerCase().includes(query)&&!(digits&&x.n.replace(/ /g,'').includes(digits)))continue;
+    count++;html+=`<div class="row"><b>${x.n}</b> ${esc(x.d)}<small>${esc(b.title)}</small>${x.pg.map(i=>`<a class="chip" href="${href(b.id,i,x.n)}">${b.pages[i].p?'p. '+b.pages[i].p:'PDF '+b.pages[i].pdf}</a>`).join('')}</div>`}
+  main.innerHTML=`<p class="note">${count} part, tool and product numbers cited in the text. This is a shop manual, not the parts catalog.</p>`+html;
+}
+
+function torque(query){
+  const words=query.split(/\s+/).filter(Boolean);let out=[];
+  for(const b of inScope())for(const [i,line] of b.torques){
+    const s=(where(b.pages[i])+' '+line).toLowerCase();if(words.every(w=>s.includes(w)))out.push(row(b,i,mark(line,words),esc(where(b.pages[i]))))}
+  main.innerHTML=`<p class="note">⚠️ OCR text. Confirm every value on the page image before torquing. Callouts inside drawings may be missing. ${out.length} lines${out.length>150?', showing 150':''}.</p>`+out.slice(0,150).join('');
+}
+
+function home(){
+  controls.innerHTML=scopeSelect();
+  if($('#scope'))$('#scope').onchange=e=>{scope=e.target.value;store.set('scope',scope);home()};
+  let html='';
+  for(const b of inScope()){
+    html+=`<h2>${esc(b.title)}</h2>`;const secs=new Map();
+    b.pages.forEach((p,i)=>{if(!secs.has(p.s))secs.set(p.s,new Map());const m=secs.get(p.s);if(!m.has(p.u))m.set(p.u,i)});
+    for(const [s,subs] of secs)html+=`<details class="row"><summary>${esc(s)}</summary>${[...subs].map(([u,i])=>`<a class="chip" href="${href(b.id,i)}">${esc(u.replace(/^\d+ /,'')||'Start')}</a>`).join('')}</details>`;
+  }
+  main.innerHTML=(html||'<p>No manuals yet. Add your <b>.manualpack</b> files from the Files app. They stay on this device.</p>')+
+    `<label class="row">➕ Add manual pack<input id="file" type="file" multiple></label>`+
+    Object.values(books).map(b=>`<button class="row note" data-rm="${b.id}">Remove ${esc(b.title)}</button>`).join('');
+  $('#file').onchange=async e=>{try{navigator.storage?.persist?.();for(const f of e.target.files)await importPack(f);await load();render()}
+    catch(err){alert('Import failed: '+err.message);render()}};
+  main.querySelectorAll('[data-rm]').forEach(el=>el.onclick=()=>confirm('Remove this manual from this device?')&&removeBook(el.dataset.rm));
+}
+
+function saved(){
+  const list=store.get('saved',[]).filter(([id,i])=>books[id]?.pages[i]);
+  main.innerHTML=list.map(([id,i])=>row(books[id],i,esc(where(books[id].pages[i])))).join('')||'<p class="note">Tap ☆ on a page to save it here.</p>';
+}
+
+async function page(id,i,hl){
+  const b=books[id], p=b?.pages[i];if(!p){location.hash='#/';return}
+  const at=location.hash, buf=await req(db.transaction('img').objectStore('img').get(id+':'+i));
+  if(location.hash!==at)return;
+  imgURL=URL.createObjectURL(new Blob([buf],{type:'image/webp'}));
+  const isSaved=()=>store.get('saved',[]).some(x=>x[0]===id&&x[1]===i);
+  controls.innerHTML=`<div class="note">${esc(where(p))} — ${label(b,i)}</div>`;
+  const nums=b.parts.filter(x=>x.pg.includes(i));
+  main.innerHTML=`<div class="tools"><button id="prev">◀</button><button id="out">−</button><button id="in">+</button><button id="star">${isSaved()?'★':'☆'}</button><button id="next">▶</button></div>
+  <div class="pg"><img id="img" src="${imgURL}" alt="Manual page" style="width:${zoom*100}%"></div>
+  ${nums.map(x=>`<a class="chip" href="#/parts" data-n="${x.n}">${x.n} ${esc(x.d)}</a>`).join('')}
+  <details><summary class="note">Page text (OCR)</summary><pre>${mark(p.t,hl?hl.toLowerCase().replace(/"/g,'').split(/\s+/):[])}</pre></details>`;
+  const size=d=>{zoom=Math.min(4,Math.max(1,zoom+d));$('#img').style.width=zoom*100+'%'};
+  $('#in').onclick=()=>size(.5);$('#out').onclick=()=>size(-.5);
+  const go=j=>{if(b.pages[j])location.replace(href(id,j))};
+  $('#prev').onclick=()=>go(i-1);$('#next').onclick=()=>go(i+1);
+  $('#star').onclick=()=>{let s=store.get('saved',[]);s=isSaved()?s.filter(x=>!(x[0]===id&&x[1]===i)):[...s,[id,i]];store.set('saved',s);$('#star').textContent=isSaved()?'★':'☆'};
+  main.querySelectorAll('[data-n]').forEach(a=>a.onclick=()=>{qs.parts=a.dataset.n;store.set('qs',qs)});
+}
+
+function render(){
+  const [,view='',id,i,hl]=location.hash.split('/');
+  if(imgURL){URL.revokeObjectURL(imgURL);imgURL=null}
+  controls.innerHTML='';main.innerHTML='';
+  $('#title').textContent={'':'Manual Search',search:'Search',parts:'Parts & Tools',torque:'Torque',saved:'Saved',page:'Page'}[view]||'Manual Search';
+  $('#back').style.visibility=view==='page'?'visible':'hidden';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#/'+view||(!view&&a.getAttribute('href')==='#/')));
+  if(view==='page')page(id,+i,hl&&decodeURIComponent(hl));
+  else if(view==='search')filterView('Search every page',search);
+  else if(view==='parts')filterView('Part number or name',parts);
+  else if(view==='torque')filterView('Filter: pulley, M8, cylinder head…',torque);
+  else if(view==='saved')saved();
+  else home();
+  scrollTo(0,0);
+}
+$('#back').onclick=()=>history.length>1?history.back():location.hash='#/';
+addEventListener('hashchange',render);
+open().then(load).then(render).catch(e=>main.textContent='Storage unavailable: '+e.message);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
