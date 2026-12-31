@@ -12,7 +12,7 @@ from PIL import Image
 
 DPI, QUALITY = 130, 45
 PN = re.compile(r'(?<![\d.])([2-7]\d{2}) ?(\d{3}) ?(\d{3})(?!\d)')
-TORQUE = re.compile(r'\d+(?:\.\d+)?\s*(?:N\s?[•·.\-*]\s?m)\b')
+TORQUE = re.compile(r'\d+(?:\.\d+)?\s*(?:N\s?[•·.\-*e°]\s?m)\b')
 HDR = re.compile(r'S\s?u\s?b\s?s\s?e\s?c[\s\w]{0,8}?n\s*([0-9 ]{2,3})\s*\((.*)')
 
 # the PDF's own bookmarks mislabel two RF engine sections; page headers say otherwise
@@ -52,7 +52,7 @@ def main(pdf, outdir):
         if isinstance(item, list): continue
         kids = top[i+1] if i+1 < len(top) and isinstance(top[i+1], list) else []
         books.append((item.title, reader.get_destination_page_number(item),
-                      [(k.title.replace('"',''), reader.get_destination_page_number(k)) for k in kids if not isinstance(k, list)]))
+                      [(k.title.replace('"','').upper(), reader.get_destination_page_number(k)) for k in kids if not isinstance(k, list)]))
     if not books: books = [(Path(pdf).stem, 0, [('MANUAL', 0)])]
     Path(outdir).mkdir(parents=True, exist_ok=True)
 
@@ -101,7 +101,7 @@ def main(pdf, outdir):
         for pg, im in zip(pages, imgs):
             pg['o'], pg['l'] = pos, len(im); pos += len(im)
         slug = re.sub(r'[^a-z0-9]+','-', btitle.lower()).strip('-')
-        idx = json.dumps({'id': slug, 'title': btitle.title().replace('Rev/Xp','REV/XP').replace('Rf ','RF '),
+        idx = json.dumps({'id': slug, 'title': btitle.title().replace('Rev/Xp','REV/XP').replace('Rev-Xp','REV-XP').replace('Rf ','RF '),
                           'pages': pages, 'parts': plist, 'torques': torques}, ensure_ascii=False).encode()
         dest = Path(outdir)/f'{slug}.manualpack'
         with open(dest,'wb') as f:
