@@ -111,10 +111,10 @@ const P={books:'<path d="M12 6c-2-1.6-5-2-8-1.5v14c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1
 const icon=(n,c='')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 // first match wins
 const LOOK=[[/TROUBLE/,'search','#ff9500'],[/MAINT/,'wrench','#34c759'],[/MANAGEMENT/,'chip','#5856d6'],[/ELECTRIC|CONNECTOR/,'bolt','#ffb000'],[/FUEL/,'drop','#ff3b30'],
- [/ENGINE/,'gear','#007aff'],[/DRIVE/,'gear','#af52de'],[/CHASSIS|SUSPENSION|STEERING|BODY/,'wrench','#30b0c7'],[/SPECIF/,'gauge','#ff2d55']];
+ [/ENGINE/,'gear','#007aff'],[/WIRING|IGNITION|BATTERY|STARTER SYSTEM|LIGHTS/,'bolt','#ffb000'],[/LUBRIC|COOLING/,'drop','#32ade6'],[/CYLINDER|CRANKCASE|ALTERNATOR|CLUTCH/,'gear','#007aff'],[/DRIVE|DIFFERENTIAL/,'gear','#af52de'],[/BRAKE|WHEEL|BUMPER/,'wrench','#30b0c7'],[/CHASSIS|SUSPENSION|STEERING|BODY/,'wrench','#30b0c7'],[/SPECIF/,'gauge','#ff2d55']];
 const badge=s=>{const [,n,c]=LOOK.find(l=>l[0].test(s.toUpperCase()))||[0,'doc','#8e8e93'];return `<span class="icon" style="background:${c}">${icon(n)}</span>`};
-const nice=s=>s.replace(/^\d+ /,'').toLowerCase().replace(/(^|[\s\/(-])([a-z])/g,(m,a,c)=>a+c.toUpperCase()).replace(/\b(Dess|Sdi|Dpm|Tm|Ems|Sc|Lpv|Vsa|Tra|Iv|Ho|Ss|B\.u\.d\.s\.)(?![a-z])/gi,m=>m.toUpperCase()).replace(/\bAnd\b/g,'and').replace(/(\d+)([rf])\b/g,(m,a,c)=>a+c.toUpperCase()).replace(/\bv800\b/gi,'V800');
-const short=b=>b.title.replace(/^2008 Skidoo | Snowmobiles$/g,'');
+const nice=s=>s.replace(/^\d+ /,'').toLowerCase().replace(/(^|[\s\/(-])([a-z])/g,(m,a,c)=>a+c.toUpperCase()).replace(/\b(Dess|Sdi|Dpm|Tm|Ems|Sc|Lpv|Vsa|Tra|Iv|Ho|Ss|Cdi|Dc|Trx|B\.u\.d\.s\.)(?![a-z])/gi,m=>m.toUpperCase()).replace(/\bAnd\b/g,'and').replace(/(\d+)([rf])\b/g,(m,a,c)=>a+c.toUpperCase()).replace(/\bv800\b/gi,'V800');
+const short=b=>b.short||b.title.replace(/^2008 Skidoo | Snowmobiles$/g,'');
 const href=(id,i,hl)=>`#/page/${id}/${i}`+(hl?'/'+encodeURIComponent(hl):'');
 const where=p=>[p.s,p.u].filter(Boolean).map(nice).join(' › ');
 const pno=p=>p.p?'Page '+p.p:'PDF '+p.pdf;

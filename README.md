@@ -19,6 +19,11 @@ Then repo Settings → Pages → Source: **GitHub Actions**, and run the workflo
 The PDF needs a text layer (OCR it first if not). Section names come from PDF bookmarks and
 BRP-style "Section / Subsection" page headers; other layouts may index less cleanly.
 
+Scanned PDF with no text layer: write a section map (see `tools/meta/honda-trx350.json`), then
+
+    brew install tesseract
+    python3 tools/build_scanned.py manual.pdf tools/meta/honda-trx350.json packs/
+
 ## Limits
 - Text is from OCR. Verify values on the page image.
 - "Parts" lists numbers cited in the shop manual (tools, service products, some hardware). It is not a parts catalog.

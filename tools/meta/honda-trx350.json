@@ -1,0 +1,880 @@
+{
+ "id": "honda-trx350-1986-89",
+ "title": "Honda TRX350 FourTrax / Foreman 1986-89",
+ "short": "TRX350",
+ "strip": "manualslib",
+ "sections": [
+  {
+   "name": "GENERAL INFORMATION",
+   "num": 1,
+   "start": 4,
+   "label": 1,
+   "topics": [
+    [
+     "General Safety",
+     1
+    ],
+    [
+     "Service Rules",
+     1
+    ],
+    [
+     "Model Identification",
+     2
+    ],
+    [
+     "Specifications",
+     3
+    ],
+    [
+     "Torque Values",
+     5
+    ],
+    [
+     "Tools",
+     7
+    ],
+    [
+     "Cable & Harness Routing",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "LUBRICATION",
+   "num": 2,
+   "start": 19,
+   "label": 0,
+   "topics": [
+    [
+     "Lubrication Diagram",
+     0
+    ],
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     1
+    ],
+    [
+     "Engine Oil Level",
+     2
+    ],
+    [
+     "Engine Oil & Filter Change",
+     2
+    ],
+    [
+     "Differential/Final Drive Oil",
+     3
+    ],
+    [
+     "Lubrication Points",
+     4
+    ]
+   ]
+  },
+  {
+   "name": "MAINTENANCE",
+   "num": 3,
+   "start": 24,
+   "label": 1,
+   "topics": [
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Maintenance Schedule",
+     2
+    ],
+    [
+     "Fuel Line & Filter",
+     3
+    ],
+    [
+     "Throttle Operation",
+     3
+    ],
+    [
+     "Choke & Air Cleaner",
+     4
+    ],
+    [
+     "Spark Plug",
+     5
+    ],
+    [
+     "Breather Tube",
+     5
+    ],
+    [
+     "Valve Clearance",
+     5
+    ],
+    [
+     "Idle Speed",
+     7
+    ],
+    [
+     "Compression",
+     7
+    ],
+    [
+     "Brake Fluid",
+     7
+    ],
+    [
+     "Brake Shoes & System",
+     8
+    ],
+    [
+     "Reverse Lock & Clutch",
+     10
+    ],
+    [
+     "Suspension",
+     11
+    ],
+    [
+     "Spark Arrester",
+     11
+    ],
+    [
+     "Nuts & Bolts",
+     11
+    ],
+    [
+     "Wheels/Tires",
+     12
+    ],
+    [
+     "Steering",
+     12
+    ],
+    [
+     "Skid & Guard Plates",
+     13
+    ]
+   ]
+  },
+  {
+   "name": "FUEL SYSTEM",
+   "num": 4,
+   "start": 38,
+   "label": 1,
+   "topics": [
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     2
+    ],
+    [
+     "Fuel Tank",
+     3
+    ],
+    [
+     "Fuel Pump",
+     4
+    ],
+    [
+     "Air Cleaner Case",
+     5
+    ],
+    [
+     "Carburetor Removal",
+     8
+    ],
+    [
+     "Carburetor Disassembly",
+     9
+    ],
+    [
+     "Carburetor Assembly",
+     12
+    ],
+    [
+     "Carburetor Installation",
+     14
+    ],
+    [
+     "Pilot Screw & High Altitude Adjustment",
+     16
+    ]
+   ]
+  },
+  {
+   "name": "ENGINE REMOVAL/INSTALLATION",
+   "num": 5,
+   "start": 56,
+   "label": 1,
+   "topics": [
+    [
+     "Exploded View",
+     1
+    ],
+    [
+     "Service Information",
+     2
+    ],
+    [
+     "Engine Removal",
+     3
+    ],
+    [
+     "Engine Installation",
+     7
+    ]
+   ]
+  },
+  {
+   "name": "COOLING SYSTEM",
+   "num": 6,
+   "start": 66,
+   "label": 1,
+   "topics": [
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Oil Cooler/Hoses",
+     2
+    ],
+    [
+     "Cooling Fan",
+     3
+    ]
+   ]
+  },
+  {
+   "name": "CYLINDER HEAD/VALVES",
+   "num": 7,
+   "start": 72,
+   "label": 1,
+   "topics": [
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     2
+    ],
+    [
+     "Head Cover Removal",
+     3
+    ],
+    [
+     "Camshaft Removal",
+     5
+    ],
+    [
+     "Cylinder Head Removal",
+     6
+    ],
+    [
+     "Valve Guide Replacement",
+     8
+    ],
+    [
+     "Valve Seat Refacing",
+     9
+    ],
+    [
+     "Cylinder Head Assembly",
+     11
+    ],
+    [
+     "Cylinder Head Installation",
+     12
+    ],
+    [
+     "Camshaft Installation",
+     13
+    ],
+    [
+     "Head Cover Installation",
+     15
+    ]
+   ]
+  },
+  {
+   "name": "CYLINDER/PISTON",
+   "num": 8,
+   "start": 90,
+   "label": 1,
+   "topics": [
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     1
+    ],
+    [
+     "Cylinder",
+     2
+    ],
+    [
+     "Piston",
+     3
+    ],
+    [
+     "Piston/Cylinder Installation",
+     4
+    ]
+   ]
+  },
+  {
+   "name": "CLUTCH/OIL PUMP/KICK STARTER",
+   "num": 9,
+   "start": 98,
+   "label": 1,
+   "topics": [
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     2
+    ],
+    [
+     "Right Crankcase Cover Removal",
+     3
+    ],
+    [
+     "Centrifugal Clutch",
+     4
+    ],
+    [
+     "Change Clutch",
+     8
+    ],
+    [
+     "Clutch Lifter Mechanism",
+     12
+    ],
+    [
+     "Oil Seal/Follower Cam",
+     14
+    ],
+    [
+     "Reverse Lock Mechanism",
+     16
+    ],
+    [
+     "Oil Pump/Primary Drive Gear",
+     16
+    ],
+    [
+     "Kick Starter",
+     20
+    ],
+    [
+     "Oil Filter Screen",
+     24
+    ],
+    [
+     "Right Cover Installation",
+     24
+    ]
+   ]
+  },
+  {
+   "name": "ALTERNATOR/STARTER CLUTCH/GEARSHIFT LINKAGE",
+   "num": 10,
+   "start": 124,
+   "label": 1,
+   "topics": [
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     1
+    ],
+    [
+     "Starter Reduction Gear",
+     2
+    ],
+    [
+     "Left Crankcase Cover Removal",
+     4
+    ],
+    [
+     "Alternator",
+     6
+    ],
+    [
+     "Starter Clutch",
+     8
+    ],
+    [
+     "Gearshift Linkage",
+     10
+    ],
+    [
+     "Left Cover Installation",
+     13
+    ]
+   ]
+  },
+  {
+   "name": "CRANKCASE/CRANKSHAFT/TRANSMISSION",
+   "num": 11,
+   "start": 140,
+   "label": 1,
+   "topics": [
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     3
+    ],
+    [
+     "Crankcase Separation",
+     4
+    ],
+    [
+     "Crankshaft/Balancer",
+     5
+    ],
+    [
+     "Transmission",
+     8
+    ],
+    [
+     "Crankcase Assembly",
+     13
+    ],
+    [
+     "Output Gear",
+     14
+    ]
+   ]
+  },
+  {
+   "name": "FRONT WHEEL/SUSPENSION/STEERING",
+   "num": 12,
+   "start": 166,
+   "label": 1,
+   "topics": [
+    [
+     "Exploded View",
+     1
+    ],
+    [
+     "Service Information",
+     2
+    ],
+    [
+     "Troubleshooting",
+     3
+    ],
+    [
+     "Handlebar",
+     4
+    ],
+    [
+     "Throttle Housing",
+     6
+    ],
+    [
+     "Front Wheel",
+     7
+    ],
+    [
+     "Tires",
+     8
+    ],
+    [
+     "Tie Rod",
+     12
+    ],
+    [
+     "Knuckle/Drive Shaft",
+     14
+    ],
+    [
+     "Front Shock Absorber",
+     19
+    ],
+    [
+     "Swingarm",
+     21
+    ],
+    [
+     "Steering Stem",
+     25
+    ]
+   ]
+  },
+  {
+   "name": "BRAKES",
+   "num": 13,
+   "start": 194,
+   "label": 1,
+   "topics": [
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     2
+    ],
+    [
+     "Front Brake",
+     3
+    ],
+    [
+     "Brake Shoes/Wheel Cylinder",
+     8
+    ],
+    [
+     "Master Cylinder",
+     11
+    ],
+    [
+     "Rear Brake",
+     13
+    ],
+    [
+     "Rear Brake Pedal",
+     18
+    ]
+   ]
+  },
+  {
+   "name": "REAR WHEEL/SUSPENSION",
+   "num": 14,
+   "start": 214,
+   "label": 1,
+   "topics": [
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     2
+    ],
+    [
+     "Rear Wheel",
+     3
+    ],
+    [
+     "Rear Axle/Wheel Bearings",
+     4
+    ],
+    [
+     "Rear Shock Absorber",
+     7
+    ],
+    [
+     "Swingarm",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "FRONT DIFFERENTIAL/FINAL DRIVE",
+   "num": 15,
+   "start": 228,
+   "label": 1,
+   "topics": [
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     2
+    ],
+    [
+     "Front Differential Removal",
+     3
+    ],
+    [
+     "Pinion Gear Removal",
+     7
+    ],
+    [
+     "Case Bearing & Oil Seal",
+     8
+    ],
+    [
+     "Pinion Gear Installation",
+     9
+    ],
+    [
+     "Differential Installation",
+     13
+    ],
+    [
+     "Final Drive Removal & Disassembly",
+     13
+    ],
+    [
+     "Final Drive Bearing & Seal",
+     16
+    ],
+    [
+     "Final Drive Assembly",
+     17
+    ],
+    [
+     "Final Drive Installation",
+     22
+    ]
+   ]
+  },
+  {
+   "name": "BUMPERS, FENDERS, CARRIERS",
+   "num": 16,
+   "start": 250,
+   "label": 1,
+   "topics": [
+    [
+     "Bumpers & Front Fender",
+     1
+    ],
+    [
+     "Rear Fender",
+     4
+    ],
+    [
+     "Carriers (Foreman)",
+     7
+    ]
+   ]
+  },
+  {
+   "name": "IGNITION SYSTEM",
+   "num": 17,
+   "start": 257,
+   "label": 0,
+   "topics": [
+    [
+     "System Diagram",
+     0
+    ],
+    [
+     "Service Information",
+     2
+    ],
+    [
+     "Troubleshooting",
+     3
+    ],
+    [
+     "CDI Unit & Ignition Coil",
+     4
+    ],
+    [
+     "Pulse Generator & Alternator",
+     5
+    ],
+    [
+     "Ignition Timing",
+     6
+    ]
+   ]
+  },
+  {
+   "name": "BATTERY/CHARGING SYSTEM",
+   "num": 18,
+   "start": 265,
+   "label": 0,
+   "topics": [
+    [
+     "System Diagram",
+     0
+    ],
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     2
+    ],
+    [
+     "Battery",
+     3
+    ],
+    [
+     "Charging System",
+     4
+    ]
+   ]
+  },
+  {
+   "name": "STARTER SYSTEM",
+   "num": 19,
+   "start": 271,
+   "label": 0,
+   "topics": [
+    [
+     "System Diagram",
+     0
+    ],
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     2
+    ],
+    [
+     "Starter Motor",
+     3
+    ],
+    [
+     "Starter Relay Switch",
+     6
+    ]
+   ]
+  },
+  {
+   "name": "LIGHTS/SWITCHES",
+   "num": 20,
+   "start": 280,
+   "label": 1,
+   "topics": [
+    [
+     "Service Information",
+     1
+    ],
+    [
+     "Troubleshooting",
+     2
+    ],
+    [
+     "Headlight",
+     3
+    ],
+    [
+     "Accessory Light/Taillight",
+     4
+    ],
+    [
+     "Indicator Lamp",
+     4
+    ],
+    [
+     "Neutral/Reverse Switch",
+     5
+    ],
+    [
+     "Ignition & Handlebar Switch",
+     6
+    ],
+    [
+     "Oil Temp Sensor & Fan Control",
+     7
+    ],
+    [
+     "Fuel Pump Relay",
+     8
+    ],
+    [
+     "Fuel Unit/Meter (Foreman)",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "WIRING DIAGRAMS",
+   "num": 21,
+   "start": 290,
+   "label": 1,
+   "topics": [
+    [
+     "'86 FourTrax",
+     1
+    ],
+    [
+     "'87 FourTrax",
+     2
+    ],
+    [
+     "'87 Foreman",
+     3
+    ],
+    [
+     "After '87 Foreman",
+     4
+    ]
+   ]
+  },
+  {
+   "name": "TECHNICAL FEATURES",
+   "num": 22,
+   "start": 294,
+   "label": 1,
+   "topics": [
+    [
+     "Differential",
+     1
+    ],
+    [
+     "Cooling System",
+     3
+    ],
+    [
+     "DC-CDI System (Foreman)",
+     4
+    ]
+   ]
+  },
+  {
+   "name": "TROUBLESHOOTING",
+   "num": 23,
+   "start": 300,
+   "label": 1,
+   "topics": [
+    [
+     "Hard to Start",
+     1
+    ],
+    [
+     "Lacks Power",
+     2
+    ],
+    [
+     "Poor Low/Idle Speed",
+     3
+    ],
+    [
+     "Poor High Speed & Handling",
+     4
+    ]
+   ]
+  },
+  {
+   "name": "INDEX",
+   "num": 24,
+   "start": 302,
+   "label": 1,
+   "topics": [
+    [
+     "Index",
+     1
+    ]
+   ]
+  }
+ ]
+}
