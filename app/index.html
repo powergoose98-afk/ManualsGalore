@@ -25,9 +25,20 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:
 #controls{padding:0 16px}#controls:not(:empty){padding-bottom:10px}
 .search{position:relative}.search svg{position:absolute;left:9px;top:10px;width:17px;height:17px;color:var(--mut)}
 .search input{width:100%;height:37px;border:0;border-radius:11px;background:var(--fill);padding:0 10px 0 33px;-webkit-appearance:none;outline:0}
-.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin-top:10px}
-.seg button{flex:1;font-size:13px;font-weight:500;padding:6px 2px;border-radius:7px;white-space:nowrap}
-.seg button.on{background:var(--seg);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 1px rgba(0,0,0,.1)}
+.filter{display:inline-flex;align-items:center;gap:5px;margin-top:10px;max-width:100%;background:var(--fill);border-radius:100px;padding:7px 12px 7px 14px;font-size:15px;font-weight:500;color:var(--ac)}
+.filter span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.filter svg{flex:none;width:16px;height:16px;stroke-width:2.6}
+dialog{position:fixed;inset:auto 0 0 0;width:100%;max-width:560px;max-height:75vh;margin:0 auto;border:0;border-radius:22px 22px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg);color:var(--tx);overflow:auto}
+dialog[open]{animation:up .28s cubic-bezier(.32,.72,0,1)}dialog::backdrop{background:rgba(0,0,0,.4)}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--ter);margin:0 auto}
+h3{font-size:17px;text-align:center;margin:12px 0 14px}.tick{flex:none;width:20px;height:20px;color:var(--ac);stroke-width:2.6}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;padding-top:6px}@media(min-width:700px){.shelf{grid-template-columns:repeat(4,1fr)}}
+.book{min-width:0}.book b{display:block;font-size:15px;font-weight:600;line-height:1.25}.book span{font-size:13px;color:var(--mut)}
+.cover{aspect-ratio:.74;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);margin-bottom:9px}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.cover.titled{display:flex;flex-direction:column;justify-content:space-between;padding:16px;color:#fff;background:linear-gradient(155deg,#2c2c2e,#000)}
+.cover.titled small{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#ffd60a}.cover.titled strong{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.book:active .cover{transform:scale(.97)}
 main{padding:0 16px}
 h2{font-size:20px;font-weight:700;margin:22px 4px 8px}
 .group{background:var(--cell);border-radius:12px;overflow:hidden;margin-bottom:10px}
@@ -36,7 +47,7 @@ h2{font-size:20px;font-weight:700;margin:22px 4px 8px}
 .cell+.cell::before{content:"";position:absolute;top:0;right:0;left:var(--inset,14px);height:.5px;background:var(--sep)}
 .icon+.grow{}.group.iconed{--inset:55px}
 .icon{flex:none;width:29px;height:29px;border-radius:7px;display:grid;place-items:center;color:#fff}.icon svg{width:19px;height:19px}
-.grow{flex:1;min-width:0}.sub{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}.sub{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 .detail{color:var(--mut);white-space:nowrap}.chev{flex:none;width:14px;height:14px;color:var(--ter);stroke-width:3}
 .blue{color:var(--ac)}.red{color:var(--red)}
 .foot{font-size:13px;color:var(--mut);margin:6px 14px 18px}
@@ -68,6 +79,7 @@ nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color
 <main id="main"></main>
 <input id="file" type="file" multiple hidden>
 <div id="zoom" hidden><button id="close" aria-label="Close"></button><div class="wrap"><img id="zimg" alt="Manual page, zoomed"></div></div>
+<dialog id="picker" aria-labelledby="sheet-title"><div class="grab"></div><h3 id="sheet-title"></h3><div id="sheet-body"></div></dialog>
 <nav></nav>
 <script>
 "use strict";
@@ -102,7 +114,7 @@ const P={books:'<path d="M12 6c-2-1.6-5-2-8-1.5v14c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1
  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',
  hex:'<path d="M12 3l7.800 4.500v9L12 21l-7.800-4.500v-9z"/><circle cx="12" cy="12" r="3.200"/>',
  gauge:'<path d="M4 17a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.3"/>',
- mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',chev:'<path d="M9 5l7 7-7 7"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',
+ mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',chev:'<path d="M9 5l7 7-7 7"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',down:'<path d="M6 9l6 6 6-6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
  x:'<path d="M6 6l12 12M18 6 6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  wrench:'<path d="M14.500 6.500a4.500 4.500 0 0 0-5.800 5.800L3.500 17.500a2.100 2.100 0 0 0 3 3l5.200-5.200a4.500 4.500 0 0 0 5.800-5.800l-3 3-3-3z"/>',
  bolt:'<path d="M13 2 5 13.500h6L10 22l9-12h-6z"/>',drop:'<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
@@ -126,20 +138,32 @@ const inScope=()=>Object.values(books).filter(b=>!scope||b.id===scope);
 function mark(text,terms){let h=esc(text);if(terms.length)h=h.replace(new RegExp('('+terms.map(t=>esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'),'<mark>$1</mark>');return h}
 function toc(b){const secs=new Map();b.pages.forEach((p,i)=>{if(!secs.has(p.s))secs.set(p.s,new Map());const m=secs.get(p.s);if(!m.has(p.u))m.set(p.u,[]);m.get(p.u).push(i)});return [...secs]}
 
-function segmented(redraw){
+const fullName=b=>b.title.replace('Skidoo','Ski-Doo').replace(/ Snowmobiles$/,'');
+function manualFilter(redraw){
   const all=Object.values(books);if(all.length<2){scope='';return}
-  const el=document.createElement('div');el.className='seg';
-  el.innerHTML=[['','All'],...all.map(b=>[b.id,short(b)])].map(([id,t])=>`<button data-id="${id}" class="${id===scope?'on':''}">${esc(t)}</button>`).join('');
-  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;scope=b.dataset.id;store.set('scope',scope);el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));redraw()};
+  if(!books[scope])scope='';
+  const el=document.createElement('button');el.className='filter';el.setAttribute('aria-haspopup','dialog');
+  const paint=()=>el.innerHTML=`<span>${esc(scope?fullName(books[scope]):'All Manuals')}</span>${icon('down')}`;
+  paint();
+  el.onclick=()=>{
+    const opt=(id,t,sub)=>`<button class="cell" data-id="${id}"><span class="grow">${esc(t)}<span class="sub">${sub}</span></span>${id===scope?icon('check','tick'):''}</button>`;
+    openSheet('Search In',group(opt('','All Manuals',all.length+' manuals')+all.map(b=>opt(b.id,fullName(b),b.pages.length+' pages')).join('')),id=>{scope=id;store.set('scope',scope);paint();redraw()});
+  };
   controls.append(el);
 }
+function openSheet(heading,html,pick){
+  $('#sheet-title').textContent=heading;$('#sheet-body').innerHTML=html;
+  $('#sheet-body').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;closeSheet();pick(b.dataset.id)};
+  $('#picker').showModal();
+}
+const closeSheet=()=>$('#picker').open&&$('#picker').close();
 function filterView(key,placeholder,draw){
   q=qs[key]||'';
   controls.innerHTML=`<div class="search">${icon('search')}<input id="q" type="search" enterkeyhint="search" placeholder="${placeholder}" value="${esc(q)}" autocorrect="off" autocapitalize="off"></div>`;
   const run=()=>draw(q.trim().toLowerCase());
   $('#q').oninput=e=>{q=qs[key]=e.target.value;store.set('qs',qs);run()};
   $('#q').onkeydown=e=>e.key==='Enter'&&e.target.blur();
-  segmented(run);run();
+  manualFilter(run);run();
 }
 
 function search(query){
@@ -175,12 +199,18 @@ function torque(query){
 }
 
 function library(){
-  action.innerHTML=icon('plus');action.onclick=()=>$('#file').click();
-  if(!Object.keys(books).length){action.innerHTML='';main.innerHTML=empty('books','No Manuals','Add your .manualpack files from the Files app. They stay on this device.')+'<button class="primary" id="add">Add Manual Pack</button>';$('#add').onclick=()=>$('#file').click();return}
-  const draw=()=>{main.innerHTML=inScope().map(b=>`<h2>${esc(short(b))}</h2>`+group(toc(b).map(([s,subs],n)=>s==='TABLE OF CONTENTS'?'':`<a class="cell" href="#/sec/${b.id}/${n}">${badge(s)}<span class="grow">${esc(nice(s))}</span><span class="detail">${subs.size>1?subs.size:''}</span>${icon('chev','chev')}</a>`).join(''),'iconed')).join('')
-    +'<h2>Library</h2>'+group(inScope().map(b=>`<button class="cell red" data-rm="${b.id}">Remove ${esc(short(b))}</button>`).join(''))+note('Removes the manual from this device only.');
-    main.querySelectorAll('[data-rm]').forEach(el=>el.onclick=()=>confirm('Remove this manual from this device?')&&removeBook(el.dataset.rm))};
-  segmented(draw);draw();
+  action.innerHTML=icon('plus');action.setAttribute('aria-label','Add manual pack');action.onclick=()=>$('#file').click();
+  const all=Object.values(books);
+  if(!all.length){action.innerHTML='';main.innerHTML=empty('books','No Manuals','Add your .manualpack files from the Files app. They stay on this device.')+'<button class="primary" id="add">Add Manual Pack</button>';$('#add').onclick=()=>$('#file').click();return}
+  main.innerHTML=`<div class="shelf">${all.map(b=>`<a class="book" href="#/book/${b.id}">${/skidoo/i.test(b.title)?`<div class="cover titled"><small>Ski-Doo · 2008</small><strong>${esc(b.title.replace(/^2008 Skidoo | Snowmobiles$| Series$/g,''))}</strong><small>Shop Manual</small></div>`:`<div class="cover"><img data-id="${b.id}" alt=""></div>`}<b>${esc(fullName(b))}</b><span>${b.pages.length} pages</span></a>`).join('')}</div>`;
+  main.querySelectorAll('img[data-id]').forEach(async el=>el.src=await image(el.dataset.id+':0'));
+}
+function contents(id){
+  const b=books[id];if(!b)return location.replace('#/');
+  title(fullName(b),true);
+  main.innerHTML=group(toc(b).map(([s],n)=>s==='TABLE OF CONTENTS'||s==='Front matter'||s==='FRONT MATTER'?'':`<a class="cell" href="#/sec/${b.id}/${n}">${badge(s)}<span class="grow">${esc(nice(s)).replace(/\//g,'/<wbr>')}</span>${icon('chev','chev')}</a>`).join(''),'iconed')
+    +'<div style="height:16px"></div>'+group('<button class="cell red" id="rm" style="justify-content:center">Remove Manual</button>')+note('Removes it from this device only.');
+  $('#rm').onclick=()=>confirm(`Remove ${fullName(b)} from this device?`)&&removeBook(id);
 }
 
 function section(id,n){
@@ -237,6 +267,7 @@ zbox.addEventListener('touchstart',e=>{if(e.touches.length===2)pinch={d:spread(e
 zbox.addEventListener('touchmove',e=>{if(!pinch||e.touches.length!==2)return;e.preventDefault();const t=e.touches;setZoom(pinch.s*spread(t)/pinch.d,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2)},{passive:false});
 zbox.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null},{passive:true});
 zimg.onclick=e=>{const now=Date.now();if(now-tap<300)setZoom(zs>1?1:2.5,e.clientX,e.clientY);tap=now};
+$('#picker').onclick=e=>e.target.id==='picker'&&closeSheet();
 $('#close').innerHTML=icon('x');$('#close').onclick=closeZoom;
 
 const TABS=[['','books','Manuals'],['search','search','Search'],['parts','hex','Parts'],['torque','gauge','Torque'],['saved','mark','Saved']];
@@ -247,11 +278,12 @@ function render(){
   const [,view='',id,i,hl]=location.hash.split('/');
   urls.forEach(URL.revokeObjectURL);urls=[];watcher?.disconnect();closeZoom();
   controls.innerHTML='';main.innerHTML='';action.innerHTML='';action.onclick=null;action.removeAttribute('aria-label');
-  const drill=['sec','sub','page'].includes(view);
+  const drill=['book','sec','sub','page'].includes(view);closeSheet();
   $('#back').style.visibility=drill?'visible':'hidden';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===(drill?'':view)));
   title({search:'Search',parts:'Parts & Tools',torque:'Torque',saved:'Saved'}[view]||'Manuals');
   if(view==='page')page(id,+i,hl&&decodeURIComponent(hl));
+  else if(view==='book')contents(id);
   else if(view==='sec')section(id,+i);
   else if(view==='sub'){const sec=books[id]&&toc(books[id])[+i], sub=sec&&[...sec[1]][+hl];sub?grid(id,sub[1],nice(sub[0])||nice(sec[0])):location.replace('#/')}
   else if(view==='search')filterView('search','Search manuals',search);
