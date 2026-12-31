@@ -24,6 +24,10 @@ Scanned PDF with no text layer: write a section map (see `tools/meta/honda-trx35
     brew install tesseract
     python3 tools/build_scanned.py manual.pdf tools/meta/honda-trx350.json packs/
 
+Digital PDF with bookmarks (colour is kept): see `tools/meta/skidoo-g4-2018.json`, then
+
+    python3 tools/build_outline.py manual.pdf tools/meta/skidoo-g4-2018.json packs/
+
 ## Limits
 - Text is from OCR. Verify values on the page image.
 - "Parts" lists numbers cited in the shop manual (tools, service products, some hardware). It is not a parts catalog.

@@ -125,7 +125,7 @@ const icon=(n,c='')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">$
 const LOOK=[[/TROUBLE/,'search','#ff9500'],[/MAINT/,'wrench','#34c759'],[/MANAGEMENT/,'chip','#5856d6'],[/ELECTRIC|CONNECTOR/,'bolt','#ffb000'],[/FUEL/,'drop','#ff3b30'],
  [/ENGINE/,'gear','#007aff'],[/WIRING|IGNITION|BATTERY|STARTER SYSTEM|LIGHTS/,'bolt','#ffb000'],[/LUBRIC|COOLING/,'drop','#32ade6'],[/CYLINDER|CRANKCASE|ALTERNATOR|CLUTCH/,'gear','#007aff'],[/DRIVE|DIFFERENTIAL/,'gear','#af52de'],[/BRAKE|WHEEL|BUMPER/,'wrench','#30b0c7'],[/CHASSIS|SUSPENSION|STEERING|BODY/,'wrench','#30b0c7'],[/SPECIF/,'gauge','#ff2d55']];
 const badge=s=>{const [,n,c]=LOOK.find(l=>l[0].test(s.toUpperCase()))||[0,'doc','#8e8e93'];return `<span class="icon" style="background:${c}">${icon(n)}</span>`};
-const nice=s=>s.replace(/^\d+ /,'').toLowerCase().replace(/(^|[\s\/(-])([a-z])/g,(m,a,c)=>a+c.toUpperCase()).replace(/\b(Dess|Sdi|Dpm|Tm|Ems|Sc|Lpv|Vsa|Tra|Iv|Ho|Ss|Cdi|Dc|Trx|B\.u\.d\.s\.)(?![a-z])/gi,m=>m.toUpperCase()).replace(/\bAnd\b/g,'and').replace(/(\d+)([rf])\b/g,(m,a,c)=>a+c.toUpperCase()).replace(/\bv800\b/gi,'V800');
+const nice=s=>/[a-z]/.test(s)?s.replace(/^\d+ /,''):s.replace(/^\d+ /,'').toLowerCase().replace(/(^|[\s\/(-])([a-z])/g,(m,a,c)=>a+c.toUpperCase()).replace(/\b(Dess|Sdi|Dpm|Tm|Ems|Sc|Lpv|Vsa|Tra|Iv|Ho|Ss|Cdi|Dc|Trx|B\.u\.d\.s\.)(?![a-z])/gi,m=>m.toUpperCase()).replace(/\bAnd\b/g,'and').replace(/(\d+)([rf])\b/g,(m,a,c)=>a+c.toUpperCase()).replace(/\bv800\b/gi,'V800');
 const short=b=>b.short||b.title.replace(/^2008 Skidoo | Snowmobiles$/g,'');
 const href=(id,i,hl)=>`#/page/${id}/${i}`+(hl?'/'+encodeURIComponent(hl):'');
 const where=p=>[p.s,p.u].filter(Boolean).map(nice).join(' › ');
@@ -195,14 +195,14 @@ function torque(query){
   const words=query.split(/\s+/).filter(Boolean);let out=[];
   for(const b of inScope())for(const [i,line] of b.torques){
     const s=(where(b.pages[i])+' '+line).toLowerCase();if(words.every(w=>s.includes(w)))out.push(row(b,i,mark(line,words),esc(where(b.pages[i]))))}
-  main.innerHTML=note(`Read from scanned text. Confirm on the page image before torquing. Some drawing callouts are missing. ${out.length} lines${out.length>150?', showing 150':''}.`)+group(out.slice(0,150).join(''));
+  main.innerHTML=note(`Extracted from page text. Confirm on the page image before torquing. Some drawing callouts are missing. ${out.length} lines${out.length>150?', showing 150':''}.`)+group(out.slice(0,150).join(''));
 }
 
 function library(){
   action.innerHTML=icon('plus');action.setAttribute('aria-label','Add manual pack');action.onclick=()=>$('#file').click();
   const all=Object.values(books);
   if(!all.length){action.innerHTML='';main.innerHTML=empty('books','No Manuals','Add your .manualpack files from the Files app. They stay on this device.')+'<button class="primary" id="add">Add Manual Pack</button>';$('#add').onclick=()=>$('#file').click();return}
-  main.innerHTML=`<div class="shelf">${all.map(b=>`<a class="book" href="#/book/${b.id}">${/skidoo/i.test(b.title)?`<div class="cover titled"><small>Ski-Doo · 2008</small><strong>${esc(b.title.replace(/^2008 Skidoo | Snowmobiles$| Series$/g,''))}</strong><small>Shop Manual</small></div>`:`<div class="cover"><img data-id="${b.id}" alt=""></div>`}<b>${esc(fullName(b))}</b><span>${b.pages.length} pages</span></a>`).join('')}</div>`;
+  main.innerHTML=`<div class="shelf">${all.map(b=>`<a class="book" href="#/book/${b.id}">${/skidoo/i.test(b.title)?`<div class="cover titled"><small>Ski-Doo · ${b.title.slice(0,4)}</small><strong>${esc(b.title.replace(/^\d{4} Skidoo | Snowmobiles$| Series$/g,''))}</strong><small>Shop Manual</small></div>`:`<div class="cover"><img data-id="${b.id}" alt=""></div>`}<b>${esc(fullName(b))}</b><span>${b.pages.length} pages</span></a>`).join('')}</div>`;
   main.querySelectorAll('img[data-id]').forEach(async el=>el.src=await image(el.dataset.id+':0'));
 }
 function contents(id){
